@@ -922,7 +922,7 @@ class wled extends eqLogic {
                 $infoseg = $segment['on'];
                 $info = $result['on'];
                 log::add('wled', 'debug', 'applyState for segment '. intval($numseg) . ' sur ' . count($segments) . ' segment(s), état : ' . $infoseg . ' ' . $info . ' ' . $numseg . ' ' . count($segments));
-                if ($infoseg && $info && ($numseg != 0 || count($segments) == 1)) { // la couleur n'est pas appliquée si 'off' ou au segment 0 s'il n'est pas le seul
+                if ($infoseg && $info) { // la couleur n'est pas appliquée si 'off'.
                     $this->checkAndUpdateCmd('state', 1);
                     $mainColor = $segment['col'][0];
                     log::add('wled', 'debug', 'segment '. intval($numseg) . ' main color : '. print_r($mainColor, true));
@@ -1215,8 +1215,15 @@ class wledCmd extends cmd {
 				}
 			}
         } else {
-			// Just update that equipement.
+			// Update that equipement.
             $eqLogic->getWledAll('refresh');
+			// Update the main segment.
+			foreach (eqLogic::byType('wled') as $equipement) {
+				if ($equipement->getConfiguration('ip_address') == $ipAddress && $equipement->getConfiguration('segment', 0)== $mainSegment) {
+					// It's the main segment.
+					$equipement->getWledAll('refresh');
+				}
+			}
         }
 
 
